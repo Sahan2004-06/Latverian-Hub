@@ -1,0 +1,80 @@
+# The Latverian Hub: request collection
+# Use with the VS Code "REST Client" extension (humao.rest-client): click "Send Request" above each block.
+# Switch baseUrl to the live Vercel URL to test production.
+
+@baseUrl = http://localhost:3000
+# @baseUrl = https://latverian-hub.vercel.app
+
+### API info
+GET {{baseUrl}}/
+
+### List all petitions (newest first)
+GET {{baseUrl}}/petitions
+
+### Filter by status
+GET {{baseUrl}}/petitions?status=granted
+
+### Filter by category, sort by title A-Z, max 10
+GET {{baseUrl}}/petitions?category=food&sort=title&order=asc&limit=10
+
+### Get one petition
+GET {{baseUrl}}/petitions/1
+
+### File a new petition -> 201
+POST {{baseUrl}}/petitions
+Content-Type: application/json
+
+{
+  "citizen_name": "Katya Dvorak",
+  "title": "Streetlights for Doomstadt market",
+  "description": "The market square is dark after sunset.",
+  "category": "infrastructure"
+}
+
+### Doom rules on a petition -> 200
+PATCH {{baseUrl}}/petitions/1
+Content-Type: application/json
+
+{
+  "status": "granted",
+  "doom_response": "Doom has spoken. It shall be done."
+}
+
+### Delete a petition -> 204
+DELETE {{baseUrl}}/petitions/5
+
+### ---------- Error cases ----------
+
+### 400: invalid filter value
+GET {{baseUrl}}/petitions?status=angry
+
+### 400: id is not a number
+GET {{baseUrl}}/petitions/abc
+
+### 404: petition does not exist
+GET {{baseUrl}}/petitions/999999
+
+### 400: missing fields, bad category, unknown field
+POST {{baseUrl}}/petitions
+Content-Type: application/json
+
+{
+  "title": "",
+  "category": "lasers",
+  "overthrow": true
+}
+
+### 400: malformed JSON
+POST {{baseUrl}}/petitions
+Content-Type: application/json
+
+{ "citizen_name": "Oops",
+
+### 400: empty update
+PATCH {{baseUrl}}/petitions/1
+Content-Type: application/json
+
+{}
+
+### 404: unknown route
+GET {{baseUrl}}/fantastic-four
